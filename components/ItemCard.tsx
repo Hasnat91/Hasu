@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { avg, canBuy, money, off, sellerBySlug, sellerReviews, type Item } from "@/lib/data";
+import { canBuy, money, off, type Item } from "@/lib/data";
 import { T } from "@/lib/store";
 import ItemImage from "./ItemImage";
 import { BuyRent, HeartShare } from "./ItemActions";
 
 export default function ItemCard({ item: i, priority = false }: { item: Item; priority?: boolean }) {
-  const buy = canBuy(i), rent = i.rent > 0, s = sellerBySlug(i.seller), rv = sellerReviews(i.seller);
+  const buy = canBuy(i), rent = i.rent > 0, r = i.sellerRating;
   return (
     <Link href={`/item/${i.id}`} className="card pc">
       <div className="pcimg">
-        <ItemImage src={i.photos[0]} alt={i.name} height={230} priority={priority} />
+        <ItemImage src={i.photos[0] || "/items/placeholder.jpg"} alt={i.name} height={230} priority={priority} />
         <div className="bdgs">
           {i.cond && <span className="bdg g"><T>{i.cond}</T></span>}
           {buy && i.orig > i.sell && <span className="bdg r">{off(i)}% OFF</span>}
@@ -21,7 +21,7 @@ export default function ItemCard({ item: i, priority = false }: { item: Item; pr
         <HeartShare item={i} />
       </div>
       <b>{i.name}</b>
-      <span className="sl2">{s?.name || "Seller"}{rv.length ? <> · <b>★ {avg(rv).toFixed(1)}</b></> : null}</span>
+      <span className="sl2">{i.sellerName || "Seller"}{r.count ? <> · <b>★ {r.avg.toFixed(1)}</b></> : null}</span>
       <div className="pr2">
         {buy && i.orig > i.sell && <div><span className="k"><T>PURCHASE</T></span><s className="was">{money(i.orig)}</s></div>}
         {buy && <div><span className="k"><T>BUY</T></span><b>{money(i.sell)}</b></div>}

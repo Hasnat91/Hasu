@@ -1,14 +1,14 @@
 "use client";
 import { useEffect } from "react";
 import { useStore } from "@/lib/store";
-import { availItem, byId, type Item } from "@/lib/data";
+import { useItems } from "@/lib/useItems";
 import ItemCard from "./ItemCard";
 
 /** "Recently viewed" rail on the home page (from this browser's history). */
 export default function RecentRail() {
   const { recent, t, ready } = useStore();
-  if (!ready) return null;
-  const L = recent.map(byId).filter((x): x is Item => !!x && availItem(x)).slice(0, 8);
+  const items = useItems(ready ? recent.slice(0, 8) : []);
+  const L = (items || []).filter((i) => i.status === "live");
   if (!L.length) return null;
   return (
     <>

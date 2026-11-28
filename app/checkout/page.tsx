@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useStore, type Address, type Mode } from "@/lib/store";
-import { CFG, byId, deliveryFee, money } from "@/lib/data";
+import { CFG, deliveryFee, money } from "@/lib/data";
 import AddressFields, { addrError } from "@/components/AddressFields";
 import { NeedLogin } from "@/components/Shell";
 
@@ -29,10 +29,10 @@ export default function Checkout() {
 
   const modes = [...new Set(st.cart.map((l) => l.mode))];
   const m: Mode = mode && modes.includes(mode) ? mode : modes[0];
-  const L = st.cart.filter((l) => l.mode === m && byId(l.itemId));
+  const L = st.cart.filter((l) => l.mode === m && l.item);
   const hasRent = m === "rent";
-  const items = L.reduce((x, l) => { const i = byId(l.itemId)!; return x + (l.mode === "buy" ? i.sell : i.rent); }, 0);
-  const sellers = new Set(L.map((l) => byId(l.itemId)!.seller)).size;
+  const items = L.reduce((x, l) => x + (l.mode === "buy" ? l.item.sell : l.item.rent), 0);
+  const sellers = new Set(L.map((l) => l.item.seller)).size;
   const del = deliveryFee(a.dist, hasRent, sellers);
   const p = PROMOS.find((x) => x.code === promo);
   const dis = p ? Math.round((items * p.pct) / 100) : 0;

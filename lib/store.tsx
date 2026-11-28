@@ -6,7 +6,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import BN from "./lang-bn.json";
 
 export type Mode = "buy" | "rent";
-export type CartLine = { id: number; itemId: number; mode: Mode; start?: number };
+/** Copy of the item kept in the cart, so the cart works without asking the server again. Prices are re-checked at checkout. */
+export type CartItem = { id: number; name: string; cat: string; sell: number; rent: number; seller: string; photo: string };
+export type CartLine = { id: number; itemId: number; mode: Mode; start?: number; item: CartItem };
+export type FollowedSeller = { slug: string; name: string };
 export type User = { name: string; phone: string; email?: string };
 export type Address = { dist: string; thana: string; addr: string; ph: string };
 export type Order = {
@@ -26,7 +29,7 @@ type State = {
   users: (User & { pw: string })[];
   cart: CartLine[];
   fav: number[];
-  follow: string[];
+  follow: FollowedSeller[];
   orders: Order[];
   listings: Listing[];
   notes: Note[];
@@ -40,7 +43,7 @@ const INITIAL: State = {
   lang: "en", user: null, users: [DEMO_USER], cart: [], fav: [], follow: [], orders: [], listings: [],
   notes: [], address: null, recent: [], nid: { f: false, b: false },
 };
-const KEY = "sw-demo-v1";
+const KEY = "sw-demo-v2";
 
 type Ctx = State & {
   ready: boolean;

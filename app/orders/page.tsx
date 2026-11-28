@@ -1,6 +1,6 @@
 "use client";
 import { useStore } from "@/lib/store";
-import { CFG, byId, fd, money } from "@/lib/data";
+import { CFG, fd, money } from "@/lib/data";
 import { NeedLogin } from "@/components/Shell";
 
 const STEPS = ["Confirmed", "Picked up", "Inspection", "Delivered"];
@@ -33,7 +33,7 @@ export default function Orders() {
             )}
             <div className="steps">{STEPS.map((x, k) => <div key={x} className={k === 0 && o.status === "Confirmed" ? "d" : ""}><i />{t(x)}</div>)}</div>
             {o.lines.map((l) => {
-              const i = byId(l.itemId);
+              const i = l.item;
               return i ? <div className="m" key={l.id}>{i.name} · {t(l.mode)}{l.mode === "rent" ? ` · ${fd(l.start!)} to ${fd(l.start! + CFG.rentDays - 1)}` : ""}</div> : null;
             })}
             <div className="row sp"><span className="m">{aw ? "To pay now" : "Paid now"} {money(o.now)} · {o.pay === "cod" ? "COD" : "Online"}</span><b>{money(o.total)}</b></div>

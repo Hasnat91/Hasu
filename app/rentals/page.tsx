@@ -1,6 +1,6 @@
 "use client";
 import { useStore } from "@/lib/store";
-import { CFG, byId, fd, money } from "@/lib/data";
+import { CFG, fd, money } from "@/lib/data";
 import { NeedLogin } from "@/components/Shell";
 
 export default function Rentals() {
@@ -14,7 +14,7 @@ export default function Rentals() {
       <h1>{t("My rentals")}</h1>
       {!L.length && <div className="card m">{t("No rentals yet.")}</div>}
       {L.map(({ l, o }) => {
-        const i = byId(l.itemId);
+        const i = l.item;
         if (!i) return null;
         return (
           <div className="card" key={l.id}>

@@ -3,14 +3,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 
-export function FollowButton({ slug }: { slug: string }) {
+export function FollowButton({ slug, name }: { slug: string; name: string }) {
   const st = useStore();
   const router = useRouter();
-  const on = st.follow.includes(slug);
+  const on = st.follow.some((x) => x.slug === slug);
   return (
     <button className={`chip ${on ? "on" : ""}`} onClick={() => {
       if (!st.user) { router.push("/login"); return st.toast(st.t("Please log in first")); }
-      st.set((s) => ({ follow: on ? s.follow.filter((x) => x !== slug) : [...s.follow, slug] }));
+      st.set((s) => ({ follow: on ? s.follow.filter((x) => x.slug !== slug) : [...s.follow, { slug, name }] }));
     }}>{st.t(on ? "Following" : "Follow")}</button>
   );
 }

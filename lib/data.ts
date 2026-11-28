@@ -49,7 +49,8 @@ export type Item = {
   name: string;
   cat: string;
   type: string;
-  size: string;
+  size: string; // display label, e.g. "38" or "36 - 40"
+  sizes: string[];
   color: string;
   cond: string;
   orig: number;
@@ -57,13 +58,16 @@ export type Item = {
   rent: number;
   booked: number[]; // day offsets from today when a rental starts
   seller: string; // seller slug
+  sellerName: string;
+  sellerVerified: boolean;
+  sellerRating: { avg: number; count: number };
   status: "live" | "pending_approval" | "sold" | "paused";
   feat?: boolean;
   desc?: string;
   photos: string[];
 };
 
-export type Seller = { slug: string; name: string; followers: number; verified: boolean };
+export type Seller = { slug: string; name: string; followers: number; verified: boolean; ratingAvg?: number; ratingCount?: number };
 
 export const SELLERS: Seller[] = [
   { slug: "demo-user", name: "Demo User", followers: 0, verified: false },
@@ -115,33 +119,39 @@ const DESC: Record<number, string> = {
   2: "Demo text: bridal gown with lace sleeves, professionally cleaned, no flaws.",
 };
 
+export type Review = { itemId: number; seller: string; stars: number; txt: string; name: string };
+export const REVIEWS: Review[] = [
+  { itemId: 1, seller: "demo-user", stars: 5, txt: "Demo text: lovely quality, exactly as described.", name: "Rima" },
+  { itemId: 1, seller: "demo-user", stars: 4, txt: "Demo text: nice fit, delivery was on time.", name: "Sadia" },
+];
+
 export const ITEMS: Item[] = ROWS.map((r, k) => {
   const id = k + 1;
+  const seller = SELLERS[k % SELLERS.length];
+  const rv = REVIEWS.filter((x) => x.seller === seller.slug);
   return {
     id,
     name: r[0],
     cat: r[1],
     type: r[2],
     size: r[3],
+    sizes: [r[3]],
     color: r[4],
     cond: r[5],
     orig: r[6],
     sell: r[7],
     rent: r[8],
     booked: r[9] || [],
-    seller: SELLERS[k % SELLERS.length].slug,
+    seller: seller.slug,
+    sellerName: seller.name,
+    sellerVerified: seller.verified,
+    sellerRating: { avg: avg(rv), count: rv.length },
     status: id === 11 ? "pending_approval" : "live",
     feat: [1, 2, 4, 6, 7, 8, 10, 14, 18, 22].includes(id),
     desc: DESC[id] || "",
     photos: Array.from({ length: PHOTOS_PER_ITEM }, (_, p) => `/items/${id}-${p + 1}.jpg`),
   };
 });
-
-export type Review = { itemId: number; seller: string; stars: number; txt: string; name: string };
-export const REVIEWS: Review[] = [
-  { itemId: 1, seller: "demo-user", stars: 5, txt: "Demo text: lovely quality, exactly as described.", name: "Rima" },
-  { itemId: 1, seller: "demo-user", stars: 4, txt: "Demo text: nice fit, delivery was on time.", name: "Sadia" },
-];
 
 export const HERO = [
   { id: 1, bg: "#B04A7A", title: "Your wardrobe. Someone’s next favorite.", sub: "Wear more. Spend less." },
@@ -159,6 +169,7 @@ export const PAGES: Record<string, [string, string]> = {
 };
 
 // ---------- helpers ----------
+export function avg(a: { stars: number }[]) { return a.length ? a.reduce((x, r) => x + r.stars, 0) / a.length : 0; }
 export const byId = (id: number | string) => ITEMS.find((i) => i.id === Number(id));
 export const sellerBySlug = (slug: string) => SELLERS.find((s) => s.slug === slug);
 export const availItem = (i: Item) => i.status === "live";
@@ -166,7 +177,7 @@ export const canBuy = (i: Item) => i.sell > 0;
 export const off = (i: Item) => Math.round((1 - i.sell / i.orig) * 100);
 export const reviewsOf = (i: Item) => REVIEWS.filter((r) => r.itemId === i.id);
 export const sellerReviews = (slug: string) => REVIEWS.filter((r) => r.seller === slug);
-export const avg = (a: { stars: number }[]) => (a.length ? a.reduce((x, r) => x + r.stars, 0) / a.length : 0);
+
 
 export const money = (n: number) => (n < 0 ? "−" : "") + "৳" + Math.abs(Math.round(n)).toLocaleString("en-US");
 
@@ -191,7 +202,7 @@ export function filterItems(f: Filters): Item[] {
   if (f.type) r = r.filter((i) => i.type === f.type);
   if (f.color) r = r.filter((i) => i.color === f.color);
   if (f.cond) r = r.filter((i) => i.cond === f.cond);
-  if (f.sizes && f.sizes.length) r = r.filter((i) => f.sizes!.includes(i.size));
+  if (f.sizes && f.sizes.length) r = r.filter((i) => i.sizes.some((z) => f.sizes!.includes(z)));
   if (f.min) r = r.filter((i) => i.sell >= Number(f.min));
   if (f.max) r = r.filter((i) => i.sell <= Number(f.max));
   if (f.sort === "low") r.sort((a, b) => a.sell - b.sell);

@@ -3,7 +3,10 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
-import { byId, canBuy, CFG, money, rentConflict, type Item } from "@/lib/data";
+import { canBuy, CFG, money, rentConflict, type Item } from "@/lib/data";
+import type { CartItem } from "@/lib/store";
+
+export const snapshot = (i: Item): CartItem => ({ id: i.id, name: i.name, cat: i.cat, sell: i.sell, rent: i.rent, seller: i.seller, photo: i.photos[0] || "" });
 import { CalIcon, ShareIcon } from "./Icons";
 
 const stop = (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); };
@@ -14,11 +17,11 @@ export function useCartActions() {
   const addBuy = (i: Item) => {
     if (!canBuy(i)) return st.toast(st.t("Buying is not available for this item"));
     if (st.cart.some((l) => l.itemId === i.id && l.mode === "buy")) return st.toast(st.t("Already in your cart"));
-    st.set((s) => ({ cart: [...s.cart, { id: Date.now(), itemId: i.id, mode: "buy" }] }));
+    st.set((s) => ({ cart: [...s.cart, { id: Date.now(), itemId: i.id, mode: "buy", item: snapshot(i) }] }));
     st.toast(st.t("Added to cart"));
   };
   const addRent = (i: Item, start: number) => {
-    st.set((s) => ({ cart: [...s.cart.filter((l) => !(l.itemId === i.id && l.mode === "rent")), { id: Date.now(), itemId: i.id, mode: "rent", start }] }));
+    st.set((s) => ({ cart: [...s.cart.filter((l) => !(l.itemId === i.id && l.mode === "rent")), { id: Date.now(), itemId: i.id, mode: "rent", start, item: snapshot(i) }] }));
     st.toast(st.t("Added to cart"));
   };
   const toggleFav = (i: Item) => {
@@ -68,16 +71,15 @@ export function BuyRent({ item, card = false }: { item: Item; card?: boolean }) 
           {item.rent > 0 && <button className="btn o" disabled={!ok} onClick={() => setOpen(true)}>{t("Rent - choose dates")}</button>}
         </>
       )}
-      {open && createPortal(<RentPicker itemId={item.id} onClose={() => setOpen(false)} />, document.body)}
+      {open && createPortal(<RentPicker item={item} onClose={() => setOpen(false)} />, document.body)}
     </>
   );
 }
 
 /** Calendar pop-up for choosing the first day of a 3-day rental (same rules as the prototype). */
-export function RentPicker({ itemId, onClose }: { itemId: number; onClose: () => void }) {
+export function RentPicker({ item, onClose }: { item: Item; onClose: () => void }) {
   const { t } = useStore();
   const { addRent } = useCartActions();
-  const item = byId(itemId)!;
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const minRm = (() => { const d = new Date(today); d.setDate(d.getDate() + CFG.earliest); return (d.getFullYear() - today.getFullYear()) * 12 + d.getMonth() - today.getMonth(); })();
   const [rm, setRm] = useState(minRm);

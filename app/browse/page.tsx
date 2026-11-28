@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CAT_TYPES, filterItems, paginate, type Filters } from "@/lib/data";
+import { CAT_TYPES, type Filters } from "@/lib/data";
+import { listItems } from "@/lib/catalog";
 import { Cards } from "@/components/ItemCard";
 import Pagination from "@/components/Pagination";
 import BrowseControls from "@/components/BrowseControls";
@@ -16,7 +17,7 @@ export default async function Browse({ searchParams }: { searchParams: SP }) {
     sizes: one(sp.size) ? one(sp.size).split(",") : [], min: one(sp.min), max: one(sp.max), sort: one(sp.sort) || "new",
   };
   if (f.type && (!f.cat || !(CAT_TYPES[f.cat] || []).includes(f.type))) f.type = "";
-  const { rows, page, pages, total } = paginate(filterItems(f), Number(one(sp.page)) || 1);
+  const { rows, page, pages, total } = await listItems(f, Number(one(sp.page)) || 1);
 
   const href = (n: number) => {
     const p = new URLSearchParams();

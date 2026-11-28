@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { BANNERS, CATS, HERO, ITEMS, TILE_COLORS, availItem } from "@/lib/data";
+import { BANNERS, CATS, HERO, TILE_COLORS } from "@/lib/data";
+import { featuredItems } from "@/lib/catalog";
 import { Rail } from "@/components/ItemCard";
 import RecentRail from "@/components/RecentRail";
 import { T } from "@/lib/store";
 
-export default function Home() {
-  const F = ITEMS.filter((i) => availItem(i) && i.feat);
+export const revalidate = 60; // refresh from the database at most once a minute
+
+export default async function Home() {
+  const F = await featuredItems();
   const tile = (c: string, k: number, big?: boolean) => (
     <Link key={c} href={`/browse?cat=${encodeURIComponent(c)}`} className="pic tile" style={{ background: TILE_COLORS[k % TILE_COLORS.length], fontSize: big ? 30 : 22 }}>
       <T>{c.toUpperCase()}</T>

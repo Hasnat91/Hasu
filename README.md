@@ -10,8 +10,15 @@ Next.js (App Router) version of the ShareWardrobe BD prototype. Hosted on Vercel
 - Data is demo data (`lib/data.ts`); cart, login and orders are saved only in the visitor's browser.
 - Admin and delivery-partner screens are placeholders until step 2. The full original prototype is at `/prototype.html`.
 
-## Step 2 (next)
-Database, real login with SMS OTP (`lib/server/sms.js`, key in `.env` – see `.env.example`), payments, admin.
+## Step 2a: database (Supabase)
+- `supabase/schema.sql` – tables, security rules (visitors can only read live items), photo bucket.
+- `supabase/seed.sql` – the demo sellers and items. `npm run build:sql` regenerates it from `lib/data.ts`.
+- `supabase/setup.sql` – schema + demo data in one file: paste into Supabase → SQL Editor → Run (once).
+- `lib/catalog.ts` reads the catalogue. Without the two `NEXT_PUBLIC_SUPABASE_*` variables the site uses the demo data.
+
+## Next
+- 2b: real login with SMS OTP (`lib/server/sms.js`), photo upload for new listings.
+- 2c: orders and SSLCommerz payment, then admin.
 
 ## Commands
 ```bash
